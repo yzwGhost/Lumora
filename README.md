@@ -2,7 +2,8 @@
 
 浏览、导入、分类管理本机图片的本地 Web 应用。单用户、只在本机跑、数据全部留在本地。
 
-**技术栈**：React 19 + Vite 8 + Tailwind v4 + shadcn/ui（Radix 原语）｜ Express 5 + SQLite（better-sqlite3）+ sharp
+**技术栈**：React 19 + Vite 8 + Tailwind v4 + shadcn/ui（Radix 原语）｜ Express 5 + libSQL（本地 SQLite 或云端 Turso）+ sharp
+**存储**：默认全部本机；设置环境变量后，元数据可放云端 libSQL、原图可放 S3 兼容对象存储（R2 / OSS），两台电脑共享同一个库。
 
 界面截图见 [design/screens](design/screens)，视觉规范见 [design/README.md](design/README.md)。
 
@@ -22,6 +23,68 @@ pnpm start
 ```
 
 `pnpm dev` 会同时起两个进程：`node server/index.mjs`（4312）和 `vite web`（5173，`/api` 代理到 4312）。
+
+## 云端共享（两台电脑同一个库）
+
+默认是本机模式（SQLite 文件 + `data/originals`），单机用不需要任何配置。要让两台电脑看到同一个库，把**元数据和原图都移到云端**，两台各自跑服务：
+
+```
+电脑 A ─┐                     ┌─ libSQL（Turso）：图片、分类、标签
+        ├─ 同一份 .env ──────┤
+电脑 B ─┘                     └─ 对象存储（R2/OSS）：原图
+                              缩略图：各自本机缓存，缺失时自动重建
+```
+
+### 1. 建云端数据库（Turso）
+
+```bash
+# 安装 Turso CLI（Windows: irm https://get.tur.so/install.ps1 | iex）
+turso auth login
+turso db create lumora
+turso db show lumora --url          # 得到 libsql://...
+turso db tokens create lumora       # 得到 token
+```
+
+### 2. 建对象存储（Cloudflare R2）
+
+- 控制台 → R2 → 创建桶（如 `lumora`）
+- R2 → Manage API Tokens → 创建 Token，记下 **Access Key ID / Secret Access Key**
+- Endpoint 形如 `https://<accountid>.r2.cloudflarestorage.com`
+
+### 3. 两台电脑各放一份 `.env`
+
+```bash
+cp .env.example .env    # Windows: copy .env.example .env
+```
+
+```ini
+TURSO_DATABASE_URL=libsql://lumora-xxxx.turso.io
+TURSO_AUTH_TOKEN=...
+
+STORAGE_DRIVER=s3
+S3_BUCKET=lumora
+S3_ENDPOINT=https://<accountid>.r2.cloudflarestorage.com
+S3_REGION=auto
+S3_ACCESS_KEY_ID=...
+S3_SECRET_ACCESS_KEY=...
+```
+
+### 4. 迁移已有图片，然后启动
+
+```bash
+pnpm migrate:storage    # 把 data/originals 里的原图传到对象存储并回写 storage_key
+pnpm start              # 启动后用 /api/health 确认 database=remote、storage=s3
+```
+
+第二台电脑：`git clone` → `pnpm install` → `pnpm build` → 放同一个 `.env` → `pnpm start`。缩略图会在首次浏览时自动生成（原图从对象存储拉取）。
+
+### 云端模式的注意事项
+
+- **必须联网**：读图走签名 URL，写入要访问云端数据库；断网时列表还能打开，但导入/归类会失败。
+- **写操作变慢**：每次写是一次网络往返（约 50–200ms），批量导入几十张会比单机慢。
+- **并发**：两台同时改同一张图时「后写生效」；同时导入同一张图由 `sha256` 唯一索引去重。
+- **备份**：数据库用 `turso db dump lumora > backup.sql`；本地 `data/` 必须在**停止服务后**再拷贝（WAL 文件不一致会丢数据）。
+- 健康检查：`curl http://127.0.0.1:4312/api/health` 会显示当前用的是本地还是云端。
 
 ## 功能
 
@@ -90,7 +153,8 @@ scripts/
 
 ## 已知边界
 
-- 单进程、单用户、无鉴权，只监听 `127.0.0.1`，不要暴露到公网。
+- 单进程、单用户、无鉴权，只监听 `127.0.0.1`，不要暴露到公网（要远程访问需另加隧道与登录层）。
+- 数据库访问是异步的（libSQL）；多语句写操作用 `batch` 原子提交，不支持交互式事务。
 - 分类不支持层级与拖动排序；标签只有详情页入口（按设计确认：不做独立入口）。
 - 导入按并发 3 处理，几千张没问题；十万张需要改成后台任务队列。
 - 拍摄时间取 EXIF；没有 EXIF 的图（截图/生成图）显示「未知」。

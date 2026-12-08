@@ -3,42 +3,37 @@ import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
 import exifr from 'exifr'
-import { db, ORIGINALS, THUMBS, nowISO } from './db.mjs'
+import { THUMBS_DIR } from './config.mjs'
+import { storage } from './storage.mjs'
+import { findByHash, insertImage, linkCategory, nowISO } from './db.mjs'
 
 export const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.tif', '.tiff', '.heic', '.heif'])
-const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', tif: 'image/tiff', tiff: 'image/tiff', heic: 'image/heic', heif: 'image/heif' }
-
-export const originalPath = (sha, ext) => path.join(ORIGINALS, sha.slice(0, 2), sha + '.' + ext)
-export const thumbPath = (sha, w) => path.join(THUMBS, sha.slice(0, 2), sha + '.w' + w + '.webp')
-
-export function findByHash(sha) {
-  return db.prepare('SELECT id, filename FROM images WHERE sha256 = ?').get(sha) || null
+const MIME = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif',
+  avif: 'image/avif', tif: 'image/tiff', tiff: 'image/tiff', heic: 'image/heic', heif: 'image/heif',
 }
+
+export const thumbPath = (sha, w) => path.join(THUMBS_DIR, sha.slice(0, 2), sha + '.w' + w + '.webp')
 
 function exifSummary(meta) {
   if (!meta) return {}
-  const fmt = v => (v === undefined || v === null ? null : String(v))
   return {
     taken_at: meta.DateTimeOriginal ? new Date(meta.DateTimeOriginal).toISOString() : null,
     camera: [meta.Make, meta.Model].filter(Boolean).join(' ') || null,
-    lens: fmt(meta.LensModel || meta.Lens),
+    lens: meta.LensModel ? String(meta.LensModel) : null,
   }
 }
-
-const insertImage = db.prepare(`INSERT INTO images
-  (sha256, filename, ext, mime, bytes, width, height, taken_at, camera, lens, source_path, imported_at)
-  VALUES (@sha256, @filename, @ext, @mime, @bytes, @width, @height, @taken_at, @camera, @lens, @source_path, @imported_at)`)
-const linkCategory = db.prepare('INSERT OR IGNORE INTO image_categories (image_id, category_id) VALUES (?, ?)')
 
 export async function ingestFile(filePath, { filename, sourcePath = null, categoryId = null } = {}) {
   const name = filename || path.basename(filePath)
   const buf = await fs.promises.readFile(filePath)
   const sha = crypto.createHash('sha256').update(buf).digest('hex')
 
-  const dup = findByHash(sha)
+  const dup = await findByHash(sha)
   if (dup) return { status: 'duplicate', id: dup.id, filename: name, existing: dup.filename }
 
-  let meta, exif = {}
+  let meta
+  let exif = {}
   try {
     meta = await sharp(buf).metadata()
     exif = exifSummary(await exifr.parse(buf, { pick: ['Make', 'Model', 'LensModel', 'Lens', 'DateTimeOriginal'] }).catch(() => null))
@@ -49,37 +44,58 @@ export async function ingestFile(filePath, { filename, sourcePath = null, catego
   const format = (meta.format || '').toLowerCase()
   const ext = format === 'jpeg' ? 'jpg' : format || path.extname(name).slice(1).toLowerCase() || 'bin'
   const mime = MIME[ext] || 'application/octet-stream'
-  const target = originalPath(sha, ext)
-  fs.mkdirSync(path.dirname(target), { recursive: true })
-  await fs.promises.writeFile(target, buf)
 
-  const thumbDir = path.dirname(thumbPath(sha, 320))
-  fs.mkdirSync(thumbDir, { recursive: true })
+  // 原图进对象存储 / 本地库
+  const key = storage.keyFor(sha, ext)
+  await storage.put(key, buf, mime)
+
+  // 缩略图始终留在本机（可再生）
+  fs.mkdirSync(path.dirname(thumbPath(sha, 320)), { recursive: true })
   await Promise.all([
     sharp(buf).rotate().resize({ width: 320, height: 320, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toFile(thumbPath(sha, 320)),
     sharp(buf).rotate().resize({ width: 1280, height: 1280, fit: 'inside', withoutEnlargement: true }).webp({ quality: 84 }).toFile(thumbPath(sha, 1280)),
   ])
 
-  const row = {
-    sha256: sha, filename: name, ext, mime, bytes: buf.length,
-    width: meta.width || null, height: meta.height || null,
-    taken_at: exif.taken_at || null, camera: exif.camera || null, lens: exif.lens || null,
-    source_path: sourcePath || (path.isAbsolute(filePath) ? filePath : null), imported_at: nowISO(),
-  }
-  const info = insertImage.run(row)
-  if (categoryId) linkCategory.run(info.lastInsertRowid, categoryId)
-  return { status: 'added', id: Number(info.lastInsertRowid), filename: name, width: row.width, height: row.height, bytes: row.bytes }
+  const id = await insertImage({
+    sha256: sha,
+    filename: name,
+    ext,
+    mime,
+    bytes: buf.length,
+    width: meta.width || null,
+    height: meta.height || null,
+    taken_at: exif.taken_at || null,
+    camera: exif.camera || null,
+    lens: exif.lens || null,
+    source_path: sourcePath || (path.isAbsolute(filePath) ? filePath : null),
+    imported_at: nowISO(),
+    storage_key: key,
+    storage_provider: storage.driver,
+  })
+  if (categoryId) await linkCategory(id, categoryId)
+  return { status: 'added', id, filename: name, width: meta.width || null, height: meta.height || null, bytes: buf.length, storageKey: key }
+}
+
+/** 缩略图缺失时按需生成（第二台电脑首次浏览时用） */
+export async function ensureThumb(sha, width, readOriginal) {
+  const file = thumbPath(sha, width)
+  if (fs.existsSync(file)) return file
+  const buf = await readOriginal()
+  if (!buf) return null
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  await sharp(buf).rotate().resize({ width, height: width, fit: 'inside', withoutEnlargement: true }).webp({ quality: width === 320 ? 78 : 84 }).toFile(file)
+  return file
 }
 
 export function* walk(dir) {
   let entries
   try { entries = fs.readdirSync(dir, { withFileTypes: true }) } catch { return }
-  for (const e of entries) {
-    const full = path.join(dir, e.name)
-    if (e.isDirectory()) {
-      if (e.name.startsWith('.') || e.name === 'node_modules') continue
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
       yield* walk(full)
-    } else if (e.isFile() && IMAGE_EXT.has(path.extname(e.name).toLowerCase())) {
+    } else if (entry.isFile() && IMAGE_EXT.has(path.extname(entry.name).toLowerCase())) {
       yield full
     }
   }
