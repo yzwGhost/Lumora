@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Lumora · 图片详情</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="viewer">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-grid" viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.4"/><rect x="11" y="3" width="6" height="6" rx="1.4"/><rect x="3" y="11" width="6" height="6" rx="1.4"/><rect x="11" y="11" width="6" height="6" rx="1.4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6.2V10l2.6 1.6"/></symbol>
+<symbol id="i-folder" viewBox="0 0 20 20"><path d="M3 6.2c0-.9.7-1.6 1.6-1.6h3.1l1.7 1.9h5.9c.9 0 1.6.7 1.6 1.6v6.1c0 .9-.7 1.6-1.6 1.6H4.6c-.9 0-1.6-.7-1.6-1.6z"/></symbol>
+<symbol id="i-star" viewBox="0 0 20 20"><path d="M10 3.4l1.9 3.9 4.3.6-3.1 3 .7 4.3L10 13.2l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 20 20"><path d="M4.2 6.4h11.6M8.3 6.4V5c0-.5.4-.9.9-.9h1.6c.5 0 .9.4.9.9v1.4M6 6.4l.8 8.1c0 .6.5 1 1 1h4.4c.6 0 1-.4 1-1l.8-8.1"/></symbol>
+<symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></symbol>
+<symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.2"/><path d="M12.6 12.6L16 16"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 20 20"><path d="M6.5 8.5L10 12l3.5-3.5"/></symbol>
+<symbol id="i-more" viewBox="0 0 20 20"><circle cx="4.5" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-x" viewBox="0 0 20 20"><path d="M5.6 5.6l8.8 8.8M14.4 5.6l-8.8 8.8"/></symbol>
+<symbol id="i-upload" viewBox="0 0 20 20"><path d="M10 13.5V4.6M6.4 7.7L10 4.1l3.6 3.6M4.4 15.4h11.2"/></symbol>
+<symbol id="i-check" viewBox="0 0 20 20"><path d="M4.6 10.2l3.4 3.4 7.4-7.4"/></symbol>
+<symbol id="i-left" viewBox="0 0 20 20"><path d="M12 4.5L6.5 10 12 15.5"/></symbol>
+<symbol id="i-right" viewBox="0 0 20 20"><path d="M8 4.5L13.5 10 8 15.5"/></symbol>
+<symbol id="i-tag" viewBox="0 0 20 20"><path d="M9.8 3.6H4.8c-.6 0-1 .4-1 1v5c0 .3.1.5.3.7l5.6 5.6c.4.4 1 .4 1.4 0l5-5c.4-.4.4-1 0-1.4L10.5 3.9c-.2-.2-.4-.3-.7-.3z"/><circle cx="7.4" cy="7" r="1.1"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 20 20"><path d="M4 6.6h12M4 13.4h12"/><circle cx="8" cy="6.6" r="1.8" fill="#fff"/><circle cx="13" cy="13.4" r="1.8" fill="#fff"/></symbol>
+<symbol id="i-open" viewBox="0 0 20 20"><path d="M11.5 4.5h4v4M15.5 4.5L9 11M8 5.6H5.9c-.7 0-1.3.6-1.3 1.3v7.2c0 .7.6 1.3 1.3 1.3h7.2c.7 0 1.3-.6 1.3-1.3v-2.1"/></symbol>
+<symbol id="i-rows" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="4.4" rx="1.2"/><rect x="3" y="11.6" width="14" height="4.4" rx="1.2"/></symbol>
+</defs></svg>
+<header class="v-top">
+  <div>
+    <div class="v-title">IMG_2043.jpg</div>
+    <div class="v-path">旅行 / 2026-11 京都</div>
+  </div>
+  <div class="v-actions">
+    <button class="v-btn"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-star"/></svg>收藏</button>
+    <button class="v-btn"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-folder"/></svg>分类</button>
+    <button class="v-btn"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-open"/></svg>打开原图</button>
+    <button class="v-btn"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></button>
+    <button class="v-btn strong"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-x"/></svg>关闭</button>
+  </div>
+</header>
+
+<div class="v-body">
+  <section class="v-stage">
+    <span class="v-count">3 / 15</span>
+    <button class="v-nav prev"><svg class="i" viewBox="0 0 20 20"><use href="#i-left"/></svg></button>
+    <div class="v-photo" data-photo="2"></div>
+    <button class="v-nav next"><svg class="i" viewBox="0 0 20 20"><use href="#i-right"/></svg></button>
+    <div class="v-strip">
+      <div class="thumbn"><div class="ph" data-photo="0"></div></div>
+      <div class="thumbn"><div class="ph" data-photo="1"></div></div>
+      <div class="thumbn on"><div class="ph" data-photo="2"></div></div>
+      <div class="thumbn"><div class="ph" data-photo="3"></div></div>
+      <div class="thumbn"><div class="ph" data-photo="4"></div></div>
+      <div class="thumbn"><div class="ph" data-photo="5"></div></div>
+      <div class="thumbn"><div class="ph" data-photo="6"></div></div>
+      <div class="thumbn"><div class="ph" data-photo="7"></div></div>
+      <div class="thumbn"><div class="ph" data-photo="8"></div></div>
+    </div>
+  </section>
+
+  <aside class="v-side">
+    <h3 class="side-h">文件信息</h3>
+    <div class="kv"><span>尺寸</span><b>4032 × 3024</b></div>
+    <div class="kv"><span>大小</span><b>4.21 MB</b></div>
+    <div class="kv"><span>格式</span><b>JPEG</b></div>
+    <div class="kv"><span>拍摄时间</span><b>2026-11-02 16:24</b></div>
+    <div class="kv"><span>设备</span><b>Canon EOS R6</b></div>
+    <div class="kv"><span>镜头</span><b>RF 24-105mm F4</b></div>
+    <div class="kv"><span>导入时间</span><b>2026-12-08 14:02</b></div>
+
+    <h3 class="side-h sp">分类</h3>
+    <div class="tags">
+      <span class="tagx">旅行<svg viewBox="0 0 20 20"><use href="#i-x"/></svg></span>
+      <span class="tagx">建筑<svg viewBox="0 0 20 20"><use href="#i-x"/></svg></span>
+      <span class="tagx add"><svg viewBox="0 0 20 20"><use href="#i-plus"/></svg>添加</span>
+    </div>
+
+    <h3 class="side-h sp">标签</h3>
+    <div class="tags">
+      <span class="tagx">京都</span>
+      <span class="tagx">秋天</span>
+      <span class="tagx add"><svg viewBox="0 0 20 20"><use href="#i-plus"/></svg>添加</span>
+    </div>
+
+    <h3 class="side-h sp">来源</h3>
+    <div class="kv"><span>原始路径</span><b>D:\Photos\2026-11\IMG_2043.jpg</b></div>
+  </aside>
+</div>
+
+<script src="mock.js"></script>
+</body>
+</html>
