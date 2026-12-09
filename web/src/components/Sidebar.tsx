@@ -26,8 +26,7 @@ export function Sidebar({
   return (
     <aside className="sidebar">
       <div className="brand">
-        <span className="mark" />
-        <span className="brand-name">Lumora</span>
+        <img className="brand-logo" src="/logo-horizontal.png" alt="Lumora" width={82} height={28} />
         <span className="brand-sub">本地图库</span>
       </div>
 

@@ -31,9 +31,7 @@ svg.i.s14{width:14px;height:14px}
 .app{display:grid;grid-template-columns:252px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100vh;overflow:hidden}
 .sidebar{background:var(--sidebar);border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:4px;overflow:auto}
 .brand{display:flex;align-items:center;gap:9px;padding:4px 8px 14px}
-.mark{width:24px;height:24px;border-radius:7px;background:linear-gradient(150deg,#2E2B27,#5E5750);position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
-.mark::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1.6px solid #F6F3ED}
-.brand-name{font-size:15px;font-weight:600;letter-spacing:.01em}
+.brand-logo{display:block;height:28px;width:auto;flex:none;-webkit-user-select:none;user-select:none}
 .brand-sub{font-size:11px;color:var(--ink-3);margin-left:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);font-size:13px;font-weight:500;box-shadow:var(--sh-1);white-space:nowrap;transition:background .12s}
 .btn:hover{background:var(--surface-2)}
