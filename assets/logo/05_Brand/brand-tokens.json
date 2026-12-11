@@ -1,0 +1,21 @@
+{
+  "brand": "Lumora",
+  "version": "1.0",
+  "colors": {
+    "ink": "#252750",
+    "letterStart": "#3C407A",
+    "letterEnd": "#62558F",
+    "skyStart": "#8588E6",
+    "skyMiddle": "#AEA0E8",
+    "skyBlush": "#F4C9D1",
+    "sun": "#FFF1DC",
+    "back": "#BDB0F6",
+    "lightBackground": "#F8F6FF",
+    "darkBackground": "#1B1C34",
+    "darkWordmark": "#F3F1FF"
+  },
+  "wordmark": "Inter Display Medium, converted to paths",
+  "minimumSymbolPixels": 24,
+  "minimumHorizontalWidthPixels": 140,
+  "clearSpace": "10% of symbol width on all sides"
+}

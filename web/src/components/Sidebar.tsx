@@ -36,7 +36,7 @@ export function Sidebar({
   return (
     <aside className="sidebar">
       <div className="brand">
-        <img className="brand-logo" src="/logo-horizontal.png" alt="Lumora" width={82} height={28} />
+        <img className="brand-logo" src="/logo-horizontal.svg" alt="Lumora" width={100} height={28} />
       </div>
 
       <button className="btn btn-primary btn-block" onClick={onImport}>
