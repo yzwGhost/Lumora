@@ -51,6 +51,8 @@ export const api = {
   },
 }
 
-export const thumbUrl = (id: number) => `/api/images/${id}/file?size=thumb`
-export const previewUrl = (id: number) => `/api/images/${id}/file?size=preview`
-export const originalUrl = (id: number) => `/api/images/${id}/file?size=original`
+// 换库/重传后同一 id 可能指向不同图片，URL 带版本号可让旧缓存立即失效
+const MEDIA_V = 2
+export const thumbUrl = (id: number) => `/api/images/${id}/file?size=thumb&v=${MEDIA_V}`
+export const previewUrl = (id: number) => `/api/images/${id}/file?size=preview&v=${MEDIA_V}`
+export const originalUrl = (id: number) => `/api/images/${id}/file?size=original&v=${MEDIA_V}`

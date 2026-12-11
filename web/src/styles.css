@@ -54,6 +54,13 @@ svg.i.s14{width:14px;height:14px}
 .storage-row{display:flex;justify-content:space-between}
 .bar{height:4px;border-radius:99px;background:#E7E3DD;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:var(--ink-2);transition:width .3s}
+.bar.idle{background:#EFECE7}
+.storage-num{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+.storage-num b{font-weight:600;color:var(--ink);font-size:12px}
+.storage-num span{color:var(--ink-3)}
+.storage-meta{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--ink-3)}
+.storage-meta .src{display:inline-flex;align-items:center;gap:4px}
+.storage-meta .warn-txt{color:var(--ink);font-weight:600}
 
 .main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
 .topbar{height:64px;flex:none;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(252,251,249,.82);backdrop-filter:blur(14px)}

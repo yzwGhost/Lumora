@@ -26,7 +26,9 @@ pnpm start
 
 ## 云端共享（两台电脑同一个库）
 
-默认是本机模式（SQLite 文件 + `data/originals`），单机用不需要任何配置。要让两台电脑看到同一个库，把**元数据和原图都移到云端**，两台各自跑服务：
+默认是本机模式（SQLite 文件 + `data/originals`），单机用不需要任何配置。要让两台电脑看到同一个库，把**元数据和原图都移到云端**，两台各自跑服务。
+
+> 完整可执行的手册（以 Turso + 七牛云 Kodo 为例，含 `pnpm check:remote` 自检）：[docs/remote-setup-turso-kodo.md](docs/remote-setup-turso-kodo.md)。换 Cloudflare R2 时只改 `S3_ENDPOINT` / `S3_REGION` / 凭据。
 
 ```
 电脑 A ─┐                     ┌─ libSQL（Turso）：图片、分类、标签

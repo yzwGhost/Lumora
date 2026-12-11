@@ -240,7 +240,7 @@ export async function deleteCategory(id) {
 }
 
 export async function findByHash(sha) {
-  return get('SELECT id, filename FROM images WHERE sha256 = ?', [sha])
+  return get('SELECT id, filename, ext, mime, storage_key, storage_provider FROM images WHERE sha256 = ?', [sha])
 }
 
 export async function insertImage(row) {

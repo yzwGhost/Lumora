@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Lumora · 全部图片（容量版）</title>
+<link rel="stylesheet" href="app.css">
+
+<style>
+  /* 新增：容量信息的排版（不改 app.css，评审用） */
+  .storage-num{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+  .storage-num b{font-weight:600;color:var(--ink);font-size:12px}
+  .storage-num span{color:var(--ink-3)}
+  .storage-meta{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--ink-3);margin-top:1px}
+  .storage-meta .src{display:flex;align-items:center;gap:4px}
+  .bar.warn i{background:var(--ink)}
+  .storage.tight .storage-num b{color:var(--ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-grid" viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.4"/><rect x="11" y="3" width="6" height="6" rx="1.4"/><rect x="3" y="11" width="6" height="6" rx="1.4"/><rect x="11" y="11" width="6" height="6" rx="1.4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6.2V10l2.6 1.6"/></symbol>
+<symbol id="i-folder" viewBox="0 0 20 20"><path d="M3 6.2c0-.9.7-1.6 1.6-1.6h3.1l1.7 1.9h5.9c.9 0 1.6.7 1.6 1.6v6.1c0 .9-.7 1.6-1.6 1.6H4.6c-.9 0-1.6-.7-1.6-1.6z"/></symbol>
+<symbol id="i-star" viewBox="0 0 20 20"><path d="M10 3.4l1.9 3.9 4.3.6-3.1 3 .7 4.3L10 13.2l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 20 20"><path d="M4.2 6.4h11.6M8.3 6.4V5c0-.5.4-.9.9-.9h1.6c.5 0 .9.4.9.9v1.4M6 6.4l.8 8.1c0 .6.5 1 1 1h4.4c.6 0 1-.4 1-1l.8-8.1"/></symbol>
+<symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></symbol>
+<symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.8" cy="8.8" r="5.2"/><path d="M12.6 12.6L16 16"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 20 20"><path d="M6.5 8.5L10 12l3.5-3.5"/></symbol>
+<symbol id="i-more" viewBox="0 0 20 20"><circle cx="4.5" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.2" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-x" viewBox="0 0 20 20"><path d="M5.6 5.6l8.8 8.8M14.4 5.6l-8.8 8.8"/></symbol>
+<symbol id="i-upload" viewBox="0 0 20 20"><path d="M10 13.5V4.6M6.4 7.7L10 4.1l3.6 3.6M4.4 15.4h11.2"/></symbol>
+<symbol id="i-check" viewBox="0 0 20 20"><path d="M4.6 10.2l3.4 3.4 7.4-7.4"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 20 20"><path d="M4 6.6h12M4 13.4h12"/><circle cx="8" cy="6.6" r="1.8" fill="#fff"/><circle cx="13" cy="13.4" r="1.8" fill="#fff"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 20 20"><path d="M6.4 14.6h7.4a3.2 3.2 0 0 0 .3-6.4 4.4 4.4 0 0 0-8.5-1.1 3.1 3.1 0 0 0 .8 7.5z"/></symbol>
+</defs></svg>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="mark"></span><span class="brand-name">Lumora</span></div>
+
+    <button class="btn btn-primary btn-block"><svg class="i s16" viewBox="0 0 20 20"><use href="#i-upload"/></svg>导入图片</button>
+
+    <nav class="nav">
+      <a class="nav-item active"><svg class="i s16" viewBox="0 0 20 20"><use href="#i-grid"/></svg>全部图片<span class="count">2,486</span></a>
+      <a class="nav-item"><svg class="i s16" viewBox="0 0 20 20"><use href="#i-clock"/></svg>最近导入<span class="count">128</span></a>
+      <a class="nav-item"><svg class="i s16" viewBox="0 0 20 20"><use href="#i-folder"/></svg>未分类<span class="count">96</span></a>
+      <a class="nav-item"><svg class="i s16" viewBox="0 0 20 20"><use href="#i-star"/></svg>收藏<span class="count">57</span></a>
+      <a class="nav-item"><svg class="i s16" viewBox="0 0 20 20"><use href="#i-trash"/></svg>回收站<span class="count">12</span></a>
+    </nav>
+
+    <div class="nav-head"><span>分类</span><button><svg class="i s14" viewBox="0 0 20 20"><use href="#i-plus"/></svg></button></div>
+    <nav class="nav" style="margin-top:0">
+      <a class="nav-item"><span class="dot" style="--c:#E08A5B"></span>旅行<span class="count">412</span></a>
+      <a class="nav-item"><span class="dot" style="--c:#7FA08C"></span>家人<span class="count">386</span></a>
+      <a class="nav-item"><span class="dot" style="--c:#8C93B8"></span>建筑<span class="count">274</span></a>
+      <a class="nav-item"><span class="dot" style="--c:#D9A65D"></span>美食<span class="count">158</span></a>
+      <a class="nav-item"><span class="dot" style="--c:#A79A8A"></span>工作素材<span class="count">96</span></a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="storage">
+        <div class="storage-row">
+          <span>库存储</span>
+          <span class="storage-num"><b>6.2</b><span>/ 10 GB</span></span>
+        </div>
+        <div class="bar"><i style="width:62%"></i></div>
+        <div class="storage-meta">
+          <span class="src"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-cloud"/></svg>七牛 Kodo</span>
+          <span>剩余 3.8 GB</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb"><h1>全部图片</h1><span class="sub">2,486 张 · 已用 6.2 GB</span></div>
+      <div class="topbar-right">
+        <div class="search"><svg class="i s16" viewBox="0 0 20 20"><use href="#i-search"/></svg><input placeholder="搜索图片、分类"><kbd>Ctrl K</kbd></div>
+        <div class="seg"><button class="on">拍摄时间<svg class="i s14" viewBox="0 0 20 20"><use href="#i-chevron"/></svg></button></div>
+        <button class="icon-btn bordered"><svg class="i s16" viewBox="0 0 20 20"><use href="#i-sliders"/></svg></button>
+        <button class="icon-btn bordered on"><svg class="i s16" viewBox="0 0 20 20"><use href="#i-grid"/></svg></button>
+        <button class="icon-btn"><svg class="i s16" viewBox="0 0 20 20"><use href="#i-more"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="chips">
+        <span class="chip on">全部</span>
+        <span class="chip">2026</span>
+        <span class="chip">2025</span>
+        <span class="chip">2024</span>
+        <span class="chip"><span class="dot" style="--c:#7FA08C"></span>家人</span>
+        <span class="spacer"></span>
+        <span class="muted">滚动到底自动加载更多</span>
+      </div>
+
+      <div class="grid">
+      <div class="tile">
+        <div class="ph" data-photo="0"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+        <div class="tile-badge">旅行</div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="1"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="2"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="3"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+        <div class="tile-badge">建筑</div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="4"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="5"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="6"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+        <div class="tile-badge">家人</div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="7"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="8"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="9"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+        <div class="tile-badge">美食</div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="10"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="11"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="12"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="13"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+      </div>
+      <div class="tile">
+        <div class="ph" data-photo="14"></div>
+        <div class="check"><svg class="i" viewBox="0 0 20 20"><use href="#i-check"/></svg></div>
+        <div class="tile-more"><svg class="i s14" viewBox="0 0 20 20"><use href="#i-more"/></svg></div>
+      </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="mock.js"></script>
+</body>
+</html>

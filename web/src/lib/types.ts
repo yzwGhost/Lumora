@@ -24,7 +24,17 @@ export type ImageDetail = ImageRow & { tags: { id: number; name: string }[] }
 
 export type Stats = { total: number; bytes: number; recent: number; favorites: number; untagged: number; trashed: number }
 
-export type Boot = { stats: Stats; categories: Category[]; years: { y: string; n: number }[] }
+export type StorageMode = { database: 'remote' | 'local'; storage: 'remote' | 'local' }
+
+export type StorageInfo = { usedBytes: number; quotaBytes: number; source: string }
+
+export type Boot = {
+  stats: Stats
+  categories: Category[]
+  years: { y: string; n: number }[]
+  mode: StorageMode
+  storage: StorageInfo
+}
 
 export type View = 'all' | 'recent' | 'untagged' | 'favorites' | 'trash'
 

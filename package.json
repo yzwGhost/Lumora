@@ -11,6 +11,8 @@
     "build": "vite build web",
     "start": "node --env-file-if-exists=.env server/index.mjs",
     "migrate:storage": "node --env-file-if-exists=.env scripts/migrate-to-storage.mjs",
+    "check:remote": "node --env-file-if-exists=.env scripts/check-remote.mjs",
+    "verify:library": "node --env-file-if-exists=.env scripts/verify-library.mjs",
     "typecheck": "tsc -p web/tsconfig.json --noEmit"
   },
   "engines": {

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>库存储 · 三种状态</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  body{background:#EFEEEB;padding:28px;font-family:var(--font, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif)}
+  h1{font-size:15px;font-weight:600;margin:0 0 4px}
+  p.lead{font-size:12px;color:#8F8A82;margin:0 0 20px}
+  .row{display:flex;gap:18px}
+  .card{width:280px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .cap{font-size:11px;color:#8F8A82;margin:10px 0 0;line-height:1.6}
+  .cap b{color:#191817;font-weight:600}
+  .storage{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--ink-3)}
+  .storage-row{display:flex;justify-content:space-between;align-items:baseline}
+  .storage-num{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+  .storage-num b{font-weight:600;color:var(--ink);font-size:12px}
+  .bar{height:4px;border-radius:99px;background:#E7E3DD;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--ink-2)}
+  .storage-meta{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--ink-3)}
+  .storage-meta .warn-txt{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<h1>库存储 · 三种状态</h1>
+<p class="lead">侧栏底部（252px 内），字号 11.5 / 10.5，条形高度 4px。数据来自 <code>/api/bootstrap</code> 的 storage 字段。</p>
+<div class="row">
+
+  <div class="card">
+    <div class="storage">
+      <div class="storage-row"><span>库存储</span><span class="storage-num"><b>6.2</b><span>/ 10 GB</span></span></div>
+      <div class="bar"><i style="width:62%"></i></div>
+      <div class="storage-meta"><span>七牛 Kodo</span><span>剩余 3.8 GB</span></div>
+    </div>
+    <div class="cap"><b>正常</b>：已用 / 总量 + 百分比条 + 剩余量。总量取配置的配额（默认 10 GB 免费额度）。</div>
+  </div>
+
+  <div class="card">
+    <div class="storage">
+      <div class="storage-row"><span>库存储</span><span class="storage-num"><b>9.4</b><span>/ 10 GB</span></span></div>
+      <div class="bar"><i style="width:94%"></i></div>
+      <div class="storage-meta"><span>七牛 Kodo</span><span class="warn-txt">仅剩 0.6 GB</span></div>
+    </div>
+    <div class="cap"><b>接近上限（≥ 90%）</b>：仅把「剩余」加粗加深，提示靠文案本身，不引入新的彩色，守住单一状态色的规范。</div>
+  </div>
+
+  <div class="card">
+    <div class="storage">
+      <div class="storage-row"><span>库存储</span><span class="storage-num"><b>6.2</b><span>GB</span></span></div>
+      <div class="bar"><i style="width:0"></i></div>
+      <div class="storage-meta"><span>七牛 Kodo</span><span>总量未配置</span></div>
+    </div>
+    <div class="cap"><b>未配置配额</b>：只显示已用；条形置灰不画。设 <code>S3_QUOTA_GB</code> 后自动变成上面两种。</div>
+  </div>
+
+</div>
+</body>
+</html>

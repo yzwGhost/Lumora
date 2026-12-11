@@ -23,11 +23,20 @@ export function Sidebar({
 }) {
   const stats = boot?.stats
   const categories = boot?.categories ?? []
+  // 容量：已用来自库统计，总量来自配置的配额（S3_QUOTA_GB）
+  const usedBytes = boot?.storage?.usedBytes ?? stats?.bytes ?? 0
+  const quotaBytes = boot?.storage?.quotaBytes ?? 0
+  const ratio = quotaBytes > 0 ? usedBytes / quotaBytes : 0
+  const nearFull = quotaBytes > 0 && ratio >= 0.9
+  const remaining = Math.max(0, quotaBytes - usedBytes)
+  // 剩余量向下取一位小数，避免「已用 8 MB / 剩 10.0 GB」这种看着矛盾的显示
+  const remainingLabel = remaining >= 1024 ** 3
+    ? (Math.floor((remaining / 1024 ** 3) * 10) / 10).toFixed(1) + ' GB'
+    : fmtBytes(remaining)
   return (
     <aside className="sidebar">
       <div className="brand">
         <img className="brand-logo" src="/logo-horizontal.png" alt="Lumora" width={82} height={28} />
-        <span className="brand-sub">本地图库</span>
       </div>
 
       <button className="btn btn-primary btn-block" onClick={onImport}>
@@ -76,8 +85,25 @@ export function Sidebar({
 
       <div className="sidebar-foot">
         <div className="storage">
-          <div className="storage-row"><span>库存储</span><span>{fmtBytes(stats?.bytes)}</span></div>
-          <div className="bar"><i style={{ width: Math.min(100, ((stats?.bytes ?? 0) / (50 * 1024 ** 3)) * 100) + '%' }} /></div>
+          <div className="storage-row">
+            <span>库存储</span>
+            <span className="storage-num">
+              <b>{fmtBytes(usedBytes)}</b>
+              {quotaBytes > 0 ? <span>/ {fmtBytes(quotaBytes)}</span> : null}
+            </span>
+          </div>
+          {quotaBytes > 0
+            ? <div className="bar"><i style={{ width: Math.min(100, ratio * 100) + '%' }} /></div>
+            : <div className="bar idle" />}
+          <div className="storage-meta">
+            <span className="src">
+              <Icon name="cloud" className="s14" />
+              {boot?.storage?.source ?? ''}
+            </span>
+            <span className={nearFull ? 'warn-txt' : undefined}>
+              {quotaBytes > 0 ? '剩余 ' + remainingLabel : '总量未配置'}
+            </span>
+          </div>
         </div>
       </div>
     </aside>

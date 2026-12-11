@@ -5,7 +5,7 @@ import sharp from 'sharp'
 import exifr from 'exifr'
 import { THUMBS_DIR } from './config.mjs'
 import { storage } from './storage.mjs'
-import { findByHash, insertImage, linkCategory, nowISO } from './db.mjs'
+import { findByHash, insertImage, linkCategory, nowISO, updateStorage } from './db.mjs'
 
 export const IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.tif', '.tiff', '.heic', '.heif'])
 const MIME = {
@@ -30,7 +30,18 @@ export async function ingestFile(filePath, { filename, sourcePath = null, catego
   const sha = crypto.createHash('sha256').update(buf).digest('hex')
 
   const dup = await findByHash(sha)
-  if (dup) return { status: 'duplicate', id: dup.id, filename: name, existing: dup.filename }
+  if (dup) {
+    // 自愈：记录还在但对象丢了（控制台手工删过、上传中断），重新导入同一张就补传
+    if (storage.isRemote) {
+      const key = dup.storage_key || storage.keyFor(sha, dup.ext)
+      if (!(await storage.exists(key))) {
+        await storage.put(key, buf, dup.mime || MIME[dup.ext] || 'application/octet-stream')
+        await updateStorage(dup.id, key, storage.driver)
+        return { status: 'added', id: dup.id, filename: name, repaired: true, existing: dup.filename }
+      }
+    }
+    return { status: 'duplicate', id: dup.id, filename: name, existing: dup.filename }
+  }
 
   let meta
   let exif = {}

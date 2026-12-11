@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { PORT, DATA_DIR, TEMP_DIR, describeTarget, isRemoteDb } from './config.mjs'
+import { PORT, DATA_DIR, TEMP_DIR, describeTarget, isRemoteDb, STORAGE } from './config.mjs'
 import {
   initDb, listImages, getImage, stats, categoryList, categoriesForCover, years,
   all, get, setFavorite, setImageCategories, addTag, removeTag, bulkUpdate,
@@ -22,6 +22,21 @@ app.use(express.json({ limit: '1mb' }))
 
 const num = v => (v === undefined || v === '' ? null : Number(v))
 
+/**
+ * 图片内容会随库变化（换库、重传、重命名），不能标 immutable 长期缓存。
+ * 用 ETag 校验，没变就 304，变了一定会重新拉。
+ */
+function sendImageFile(req, res, file, contentType) {
+  let stat
+  try { stat = fs.statSync(file) } catch { return res.status(404).end() }
+  const etag = '"' + stat.size.toString(16) + '-' + Math.floor(stat.mtimeMs).toString(16) + '"'
+  res.setHeader('etag', etag)
+  res.setHeader('cache-control', 'private, no-cache')
+  if (req.headers['if-none-match'] === etag) return res.status(304).end()
+  res.setHeader('content-type', contentType)
+  fs.createReadStream(file).pipe(res)
+}
+
 /* ---------- 运行状态 ---------- */
 app.get('/api/health', async (req, res) => {
   const s = await stats()
@@ -39,7 +54,21 @@ app.get('/api/health', async (req, res) => {
 app.get('/api/bootstrap', async (req, res) => {
   const cats = await categoryList()
   const withCovers = await Promise.all(cats.map(async c => ({ ...c, covers: await categoriesForCover(c.id) })))
-  res.json({ stats: await stats(), categories: withCovers, years: await years() })
+  const s = await stats()
+  res.json({
+    stats: s,
+    categories: withCovers,
+    years: await years(),
+    mode: {
+      database: isRemoteDb ? 'remote' : 'local',
+      storage: storage.driver === 's3' ? 'remote' : 'local',
+    },
+    storage: {
+      usedBytes: Number(s.bytes || 0),
+      quotaBytes: STORAGE.quotaBytes,
+      source: storage.driver === 's3' ? STORAGE.label : '本机磁盘',
+    },
+  })
 })
 
 app.get('/api/images', async (req, res) => {
@@ -67,15 +96,22 @@ app.get('/api/images/:id/file', async (req, res) => {
     const key = row.storage_key || storage.keyFor(row.sha256, row.ext)
     if (storage.isRemote) {
       const url = await storage.presignGet(key)
-      if (!url) return res.status(404).end()
-      res.setHeader('cache-control', 'private, max-age=60')
-      return res.redirect(302, url)
+      if (url) {
+        res.setHeader('cache-control', 'private, max-age=60')
+        return res.redirect(302, url)
+      }
+      // 预签名不可用时由服务端代理原图（七牛等兼容实现的兜底）
+      try {
+        const buf = await storage.readBuffer(key)
+        res.setHeader('content-type', row.mime)
+        res.setHeader('cache-control', 'private, max-age=60')
+        return res.end(buf)
+      } catch {
+        return res.status(404).end()
+      }
     }
     const file = storage.localPath(key)
-    if (!fs.existsSync(file)) return res.status(404).end()
-    res.setHeader('content-type', row.mime)
-    res.setHeader('cache-control', 'public, max-age=31536000, immutable')
-    return fs.createReadStream(file).pipe(res)
+    return sendImageFile(req, res, file, row.mime)
   }
 
   const width = size === 'thumb' ? 320 : 1280
@@ -90,9 +126,7 @@ app.get('/api/images/:id/file', async (req, res) => {
       return res.status(404).end()
     }
   }
-  res.setHeader('content-type', 'image/webp')
-  res.setHeader('cache-control', 'public, max-age=31536000, immutable')
-  return fs.createReadStream(file).pipe(res)
+  return sendImageFile(req, res, file, 'image/webp')
 })
 
 /* ---------- 单图操作 ---------- */

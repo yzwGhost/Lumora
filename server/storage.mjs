@@ -27,6 +27,9 @@ const s3 = useS3
       region: STORAGE.region || 'auto',
       endpoint: STORAGE.endpoint || undefined,
       forcePathStyle: STORAGE.forcePathStyle,
+      // 七牛 Kodo 等 S3 兼容实现不认新版 SDK 默认附带的 CRC32 校验头，收紧为按需计算
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
       credentials: { accessKeyId: STORAGE.accessKeyId, secretAccessKey: STORAGE.secretAccessKey },
     })
   : null
@@ -88,9 +91,15 @@ export const storage = {
   async presignGet(key) {
     if (!s3) return null
     if (STORAGE.publicBase) return STORAGE.publicBase.replace(/\/$/, '') + '/' + key
-    return getSignedUrl(s3, new GetObjectCommand({ Bucket: STORAGE.bucket, Key: key }), {
-      expiresIn: STORAGE.presignExpires,
-    })
+    try {
+      return await getSignedUrl(s3, new GetObjectCommand({ Bucket: STORAGE.bucket, Key: key }), {
+        expiresIn: STORAGE.presignExpires,
+      })
+    } catch (err) {
+      // 个别 S3 兼容实现不支持预签名：返回 null，由调用方回退到服务端代理
+      console.warn('[storage] 预签名失败，回退服务端代理：', err?.message || err)
+      return null
+    }
   },
 
   localPath(key) {
