@@ -5,6 +5,7 @@ import { FormDialog } from './Modal'
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover'
 import type { Category, ImageDetail, ImageRow } from '../lib/types'
 import { originalUrl, previewUrl, thumbUrl } from '../lib/api'
+import { LogoLoader } from './LogoLoader'
 import { fmtBytes, fmtTime } from '../lib/utils'
 
 type Props = {
@@ -66,6 +67,7 @@ export function Viewer(props: Props) {
 
             <div className="v-body">
               <section className="v-stage">
+                <LogoLoader size={48} variant="sunrise" label="正在加载图片" />
                 <span className="v-count">{index + 1} / {images.length}</span>
                 <button className="v-nav prev" onClick={() => onStep(-1)} title="上一张"><Icon name="left" /></button>
                 <img className="v-photo" src={previewUrl(img.id)} alt={img.filename} />

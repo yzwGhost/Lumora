@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Icon } from './Icon'
 import type { ImageRow } from '../lib/types'
 import { thumbUrl } from '../lib/api'
+import { LogoLoader } from './LogoLoader'
 
 export function Grid({
   images, selected, onToggle, onOpen, onLoadMore, canLoadMore, loading, empty, onImport,
@@ -32,6 +33,9 @@ export function Grid({
   return (
     <>
       <div className="grid">
+        {loading && images.length === 0 ? (
+          <div className="grid-skel"><LogoLoader size={26} variant="shimmer" label="加载中" /></div>
+        ) : null}
         {images.map((img, index) => {
           const cat = img.categories[0]
           const isSel = selected.has(img.id)

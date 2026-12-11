@@ -6,6 +6,7 @@ import { Grid } from './components/Grid'
 import { SelectionBar } from './components/SelectionBar'
 import { Viewer } from './components/Viewer'
 import { ImportDialog } from './components/ImportDialog'
+import { LogoLoader } from './components/LogoLoader'
 import { CategoriesPage } from './components/CategoriesPage'
 import { ConfirmDialog, FormDialog } from './components/Modal'
 import { api } from './lib/api'
@@ -245,6 +246,15 @@ export default function App() {
   const subtitle = route.kind === 'categories'
     ? `${boot?.categories.length ?? 0} 个分类 · ${boot?.stats.untagged ?? 0} 张未归类`
     : loading && !images.length ? '加载中…' : `${images.length}${cursor ? '+' : ''} 张`
+
+  if (!boot) {
+    return (
+      <div className="boot-splash">
+        <LogoLoader size={96} variant="sunrise" label="正在载入图库" />
+        <span className="hint">正在载入图库…</span>
+      </div>
+    )
+  }
 
   return (
     <>

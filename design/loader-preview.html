@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Lumora · 加载动效预览</title>
+<style>
+  :root{--bg:#F4F3F1;--surface:#fff;--line:#E8E5E0;--ink:#191817;--ink-2:#5C5851;--ink-3:#8F8A82;--dur-a:2.6s;--dur-b:1.6s}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);padding:26px 28px}
+  h1{font-size:15px;margin:0 0 4px}
+  p.lead{font-size:12px;color:var(--ink-3);margin:0 0 20px}
+  .bar{display:flex;gap:18px;align-items:center;margin-bottom:20px;font-size:12px;color:var(--ink-2)}
+  input[type=range]{width:200px;accent-color:#191817}
+  button{height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:12px;cursor:pointer}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:140px}
+  .card .cap{font-size:11px;color:var(--ink-3)}
+  .card.dark{background:#141414;border-color:#262626}
+  .card.dark .cap{color:#8C8880}
+  .stage{height:104px;display:flex;align-items:center;justify-content:center}
+  .logo-loader{display:inline-block;line-height:0}
+  .logo-loader>svg{display:block;width:100%;height:100%}
+  .logo-loader .ll-sun{transform-box:fill-box;transform-origin:50% 100%}
+  .logo-loader .ll-glint{opacity:0}
+  .logo-loader[data-variant="sunrise"] .ll-sun{animation:ll-rise var(--dur-a) ease-in-out infinite}
+  .logo-loader[data-variant="sunrise"] .ll-sky{animation:ll-warm var(--dur-a) ease-in-out infinite}
+  .logo-loader[data-variant="sunrise"]>svg{animation:ll-breathe var(--dur-a) ease-in-out infinite}
+  .logo-loader[data-variant="shimmer"] .ll-glint{animation:ll-glint var(--dur-b) ease-in-out infinite}
+  .logo-loader[data-variant="shimmer"]>svg{animation:ll-breathe var(--dur-b) ease-in-out infinite}
+  @keyframes ll-rise{0%{transform:translateY(24px);opacity:.45}42%{transform:translateY(0);opacity:1}74%{transform:translateY(0);opacity:1}100%{transform:translateY(24px);opacity:.45}}
+  @keyframes ll-warm{0%,100%{opacity:.9}45%{opacity:1}}
+  @keyframes ll-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  @keyframes ll-glint{0%{opacity:0}30%{opacity:.9}55%{opacity:.9}100%{opacity:0}}
+  .note{font-size:11px;color:var(--ink-3);margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<h1>Lumora · 加载动效预览</h1>
+<p class="lead">sunrise 用于首屏与观看器大图，shimmer 用于列表内联。拖动滑块调速度，观察节奏是否合适。</p>
+
+<div class="bar">
+  <label>速度 <input id="speed" type="range" min="0.4" max="2.4" step="0.1" value="1"></label>
+  <span id="speedVal">1.0×</span>
+  <button id="replay">重播</button>
+</div>
+
+<div class="row" id="row"></div>
+
+<p class="note">深色卡片用于验证深色背景下的可读性；正式深色场景可切换 kit 里的 <code>lumora-symbol-dark.svg</code>。系统开启「减少动态效果」时所有动画自动停在这一帧。</p>
+
+<script>
+const REAR = 'M617 306 L648 317 Q679 328 666 352 L603 472 Q595 489 574 489 L417 489 L530 476 Q553 474 566 445 Z'
+const SKY = 'M370 117 L610 192 Q642 202 632 234 L560 431 Q549 461 522 465 L269 418 Q247 414 252 392 Z'
+const LETTER = 'M243 57 L369 66 Q377 66 373 74 L246 385 Q234 411 268 419 L360 345 Q373 335 387 347 L460 416 L493 390 Q504 382 514 392 L559 432 Q548 464 518 471 L136 490 Q92 490 100 446 L205 84 Q215 58 243 57 Z'
+const PA = 'M377 342 L460 416 L493 390 L501 469 L378 420 Z'
+const PB = 'M505 387 L559 432 Q548 464 518 471 L478 471 L460 416 Z'
+const PC = 'M377 342 L373 386 L460 416 L495 468 L377 420 Z'
+let n = 0
+function svgFor(variant) {
+  const u = 'p' + (++n)
+  const g = (x) => 'll-' + u + '-' + x
+  const glint = variant === 'shimmer' ? `
+    <g class="ll-glint">
+      <path d="${REAR}" fill="url(#${g('glint')})"/>
+      <path d="${SKY}" fill="url(#${g('glint')})"/>
+      <circle cx="518" cy="247" r="40" fill="url(#${g('glint')})"/>
+      <path d="${LETTER}" fill="url(#${g('glint')})"/>
+    </g>` : ''
+  const anim = variant === 'shimmer' ? '<animate attributeName="x1" values="-0.9;1.9" dur="1.6s" repeatCount="indefinite"/><animate attributeName="x2" values="0.1;2.9" dur="1.6s" repeatCount="indefinite"/>' : ''
+  return `<svg viewBox="56 -51 656 656"><defs>
+    <linearGradient id="${g('rear')}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EEE2FF"/><stop offset="1" stop-color="#BDB0F6"/></linearGradient>
+    <linearGradient id="${g('sky')}" x1=".25" y1="0" x2=".48" y2="1"><stop stop-color="#8588E6"/><stop offset=".45" stop-color="#AEA0E8"/><stop offset=".76" stop-color="#F4C9D1"/><stop offset="1" stop-color="#FFF0D8"/></linearGradient>
+    <linearGradient id="${g('letter')}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3C407A"/><stop offset="1" stop-color="#62558F"/></linearGradient>
+    <linearGradient id="${g('peak')}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#66619D"/><stop offset="1" stop-color="#A38BC1"/></linearGradient>
+    <linearGradient id="${g('glint')}" x1="-0.6" y1="0" x2="1.6" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>${anim}</linearGradient>
+    <clipPath id="${g('sil')}"><path d="${LETTER}"/></clipPath>
+  </defs>
+  <g class="ll-rear"><path d="${REAR}" fill="url(#${g('rear')})"/></g>
+  <g class="ll-sky"><path d="${SKY}" fill="url(#${g('sky')})"/></g>
+  <g class="ll-sun"><circle cx="518" cy="247" r="40" fill="#FFF1DC"/></g>
+  <g class="ll-letter"><path d="${LETTER}" fill="url(#${g('letter')})"/></g>
+  <g clip-path="url(#${g('sil')})"><path d="${PA}" fill="url(#${g('peak')})"/><path d="${PB}" fill="#8A76B4" opacity=".75"/><path d="${PC}" fill="#A28AC4" opacity=".33"/></g>
+  ${glint}
+  </svg>`
+}
+
+const specs = [
+  { v: 'sunrise', size: 96, cap: 'sunrise · 96 首屏' },
+  { v: 'sunrise', size: 48, cap: 'sunrise · 48 大图' },
+  { v: 'sunrise', size: 28, cap: 'sunrise · 28' },
+  { v: 'shimmer', size: 32, cap: 'shimmer · 32 列表' },
+  { v: 'shimmer', size: 22, cap: 'shimmer · 22 内联' },
+  { v: 'sunrise', size: 64, cap: '深色背景 · 64', dark: true },
+]
+const row = document.getElementById('row')
+for (const s of specs) {
+  const card = document.createElement('div')
+  card.className = 'card' + (s.dark ? ' dark' : '')
+  card.innerHTML = '<div class="stage"><span class="logo-loader" data-variant="' + s.v + '" style="width:' + s.size + 'px;height:' + s.size + 'px">' + svgFor(s.v) + '</span></div><div class="cap">' + s.cap + '</div>'
+  row.appendChild(card)
+}
+
+const speed = document.getElementById('speed')
+const label = document.getElementById('speedVal')
+function apply(k) {
+  document.documentElement.style.setProperty('--dur-a', (2.6 / k) + 's')
+  document.documentElement.style.setProperty('--dur-b', (1.6 / k) + 's')
+  label.textContent = k.toFixed(1) + '×'
+}
+speed.addEventListener('input', () => apply(Number(speed.value)))
+apply(1)
+document.getElementById('replay').addEventListener('click', () => {
+  document.querySelectorAll('.logo-loader *').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '' })
+})
+</script>
+</body>
+</html>

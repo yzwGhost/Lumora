@@ -55,6 +55,33 @@ svg.i.s14{width:14px;height:14px}
 .bar{height:4px;border-radius:99px;background:#E7E3DD;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:var(--ink-2);transition:width .3s}
 .bar.idle{background:#EFECE7}
+
+/* ---------- 品牌加载动效 ---------- */
+.logo-loader{display:inline-block;flex:none;line-height:0}
+.logo-loader>svg{display:block;width:100%;height:100%}
+.logo-loader .ll-sun{transform-box:fill-box;transform-origin:50% 100%}
+.logo-loader .ll-glint{opacity:0}
+.logo-loader[data-variant="sunrise"] .ll-sun{animation:ll-rise 2.6s ease-in-out infinite}
+.logo-loader[data-variant="sunrise"] .ll-sky{animation:ll-warm 2.6s ease-in-out infinite}
+.logo-loader[data-variant="sunrise"]>svg{animation:ll-breathe 2.6s ease-in-out infinite}
+.logo-loader[data-variant="shimmer"] .ll-glint{animation:ll-glint 1.6s ease-in-out infinite}
+.logo-loader[data-variant="shimmer"]>svg{animation:ll-breathe 1.6s ease-in-out infinite}
+@keyframes ll-rise{0%{transform:translateY(24px);opacity:.45}42%{transform:translateY(0);opacity:1}74%{transform:translateY(0);opacity:1}100%{transform:translateY(24px);opacity:.45}}
+@keyframes ll-warm{0%,100%{opacity:.9}45%{opacity:1}}
+@keyframes ll-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes ll-glint{0%{opacity:0}30%{opacity:.9}55%{opacity:.9}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.logo-loader *{animation:none!important}.logo-loader .ll-glint{opacity:0}}
+
+/* 首屏启动遮罩 */
+.boot-splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg)}
+.boot-splash .hint{font-size:12px;color:var(--ink-3);letter-spacing:.02em}
+
+/* 网格首次加载：整行居中的小标识 */
+.grid-skel{grid-column:1/-1;display:flex;align-items:center;justify-content:center;padding:14px 0 4px;opacity:.85}
+
+/* 观看器大图加载 */
+.v-stage .logo-loader{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.55;pointer-events:none}
+
 .storage-num{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
 .storage-num b{font-weight:600;color:var(--ink);font-size:12px}
 .storage-num span{color:var(--ink-3)}
