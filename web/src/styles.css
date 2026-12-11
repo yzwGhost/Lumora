@@ -81,6 +81,9 @@ svg.i.s14{width:14px;height:14px}
 
 /* 观看器大图加载 */
 .v-stage .logo-loader{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.55;pointer-events:none}
+.v-photo-error{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;flex-direction:column;gap:12px;color:#C6C0B9;font-size:13px}
+.v-photo-error button{padding:6px 14px;border:1px solid rgba(255,255,255,.24);border-radius:8px;color:#F3F1EE}
+.v-photo-error button:hover{background:rgba(255,255,255,.1)}
 
 .storage-num{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
 .storage-num b{font-weight:600;color:var(--ink);font-size:12px}
@@ -159,14 +162,25 @@ svg.i.s14{width:14px;height:14px}
 .v-btn:hover{background:rgba(255,255,255,.07)}
 .v-btn.strong{background:#F3F1EE;color:#141312;border-color:#F3F1EE;font-weight:500}
 .v-btn.on{color:#FFD469;border-color:rgba(255,212,105,.4)}
-.v-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(284px,24vw,320px)}
-.v-stage{position:relative;display:flex;align-items:center;justify-content:center;padding:26px 78px 100px;min-width:0}
-.v-photo{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 40px 100px -40px rgba(0,0,0,.95)}
+.v-body{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) clamp(284px,24vw,320px)}
+.v-stage{min-width:0;min-height:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) 92px}
+.v-canvas{position:relative;min-width:0;min-height:0;overflow:hidden}
+.v-photo-frame{position:absolute;inset:26px 78px 18px;min-width:0;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}
+.v-photo-frame.can-pan{cursor:grab}
+.v-photo-frame.dragging{cursor:grabbing}
+.v-photo{display:block;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 40px 100px -40px rgba(0,0,0,.95);user-select:none;will-change:transform;transition:transform .16s ease-out}
+.v-photo-frame.dragging .v-photo{transition:none}
+@media (prefers-reduced-motion:reduce){.v-photo{transition:none}}
+.v-zoom{position:absolute;right:18px;bottom:12px;z-index:1;display:flex;align-items:center;padding:3px;border:1px solid rgba(255,255,255,.13);border-radius:9px;background:rgba(28,27,31,.88);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.v-zoom button{height:28px;min-width:30px;padding:0 5px;border-radius:6px;color:#E8E4DF;font-size:17px;line-height:1}
+.v-zoom button:hover:not(:disabled){background:rgba(255,255,255,.13)}
+.v-zoom button:disabled{opacity:.35;cursor:not-allowed}
+.v-zoom .v-zoom-level{min-width:52px;font-size:11px;font-variant-numeric:tabular-nums;color:#D4CDC5}
 .v-nav{position:absolute;top:44%;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#E8E4DF}
 .v-nav:hover{background:rgba(255,255,255,.14)}
 .v-nav.prev{left:18px}.v-nav.next{right:18px}
 .v-count{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:11.5px;color:#9A948C;background:rgba(255,255,255,.06);padding:3px 10px;border-radius:99px}
-.v-strip{position:absolute;left:0;right:0;bottom:0;height:92px;display:flex;align-items:center;gap:8px;padding:0 18px 8px;background:linear-gradient(to top,rgba(12,12,13,.98) 40%,rgba(12,12,13,0));overflow-x:auto;overflow-y:hidden}
+.v-strip{position:relative;min-width:0;height:92px;display:flex;align-items:center;gap:8px;padding:0 18px 8px;background:linear-gradient(to top,rgba(12,12,13,.98) 40%,rgba(12,12,13,.75));overflow-x:auto;overflow-y:hidden}
 .thumbn{width:54px;height:54px;border-radius:6px;overflow:hidden;flex:none;opacity:.42;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);transition:opacity .12s;padding:0}
 .thumbn img{width:100%;height:100%;object-fit:cover;display:block}
 .thumbn.on{opacity:1;box-shadow:0 0 0 2px #F3F1EE}
@@ -182,6 +196,8 @@ svg.i.s14{width:14px;height:14px}
 .tagx.add{background:none;border:1px dashed rgba(255,255,255,.18);color:#9C968E;cursor:pointer}
 .tagx.add:hover{border-color:rgba(255,255,255,.35);color:#E7E2DB}
 .tagx button{display:flex;align-items:center}
+.tagx button:disabled,.tagx.add:disabled{opacity:.45;cursor:wait}
+.tag-pending{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#BDB4C9;white-space:nowrap}
 
 /* 导入弹窗 */
 .modal-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(24,22,20,.42);z-index:50}

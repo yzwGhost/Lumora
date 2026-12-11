@@ -28,7 +28,7 @@ function parseHash(): Route {
   return { kind: 'list', view: 'all', categoryId: null }
 }
 
-type PendingConfirm = null | { title: string; description?: string; confirmText?: string; onConfirm: () => void }
+type PendingConfirm = null | { title: string; description?: string; confirmText?: string; onConfirm: () => void | Promise<void> }
 
 export default function App() {
   const [boot, setBoot] = useState<Boot | null>(null)
@@ -201,31 +201,31 @@ export default function App() {
   }
 
   const addCategoryToImage = async (cid: number) => {
-    if (!detail) return
+    if (!detail || detail.id !== currentImage?.id) return
     const updated = await api.imageCategories(detail.id, { add: [cid] })
-    setDetail(updated)
+    setDetail(prev => prev?.id === updated.id ? updated : prev)
     replaceInList(updated)
     refreshBoot()
   }
 
   const removeCategoryFromImage = async (cid: number) => {
-    if (!detail) return
+    if (!detail || detail.id !== currentImage?.id) return
     const updated = await api.imageCategories(detail.id, { remove: [cid] })
-    setDetail(updated)
+    setDetail(prev => prev?.id === updated.id ? updated : prev)
     replaceInList(updated)
     refreshBoot()
   }
 
   const addTag = async (name: string) => {
-    if (!detail) return
+    if (!detail || detail.id !== currentImage?.id) return
     const updated = await api.addTag(detail.id, name)
-    setDetail(updated)
+    setDetail(prev => prev?.id === updated.id ? updated : prev)
   }
 
   const removeTag = async (tagId: number) => {
-    if (!detail) return
+    if (!detail || detail.id !== currentImage?.id) return
     const updated = await api.removeTag(detail.id, tagId)
-    setDetail(updated)
+    setDetail(prev => prev?.id === updated.id ? updated : prev)
   }
 
   /* 空状态 */
@@ -351,7 +351,7 @@ export default function App() {
         <Viewer
           images={images}
           index={viewerIndex}
-          detail={detail}
+          detail={detail?.id === currentImage.id ? detail : null}
           categories={boot?.categories ?? []}
           onClose={() => setViewerIndex(null)}
           onStep={(d) => setViewerIndex(i => (i === null ? i : Math.min(images.length - 1, Math.max(0, i + d))))}
@@ -396,7 +396,7 @@ export default function App() {
         title={confirm?.title ?? ''}
         description={confirm?.description}
         confirmText={confirm?.confirmText}
-        onConfirm={() => { confirm?.onConfirm(); setConfirm(null) }}
+        onConfirm={async () => { await confirm?.onConfirm() }}
       />
     </>
   )

@@ -83,7 +83,6 @@ export function CategoriesPage({
         onConfirm={async () => {
           if (!removing) return
           await api.deleteCategory(removing.id)
-          setRemoving(null)
           onRefresh()
           notify('分类已删除')
         }}
