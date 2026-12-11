@@ -34,7 +34,7 @@ export function Grid({
     <>
       <div className="grid">
         {loading && images.length === 0 ? (
-          <div className="grid-skel"><LogoLoader size={26} variant="shimmer" label="加载中" /></div>
+          <div className="grid-skel"><LogoLoader size={32} variant="shimmer" label="加载中" /></div>
         ) : null}
         {images.map((img, index) => {
           const cat = img.categories[0]
@@ -61,7 +61,6 @@ export function Grid({
             </div>
           )
         })}
-        {loading && images.length === 0 ? Array.from({ length: 12 }, (_, i) => <div key={'sk' + i} className="skel" />) : null}
       </div>
 
       {empty && images.length === 0 && !loading ? (

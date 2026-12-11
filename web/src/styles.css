@@ -77,7 +77,7 @@ svg.i.s14{width:14px;height:14px}
 .boot-splash .hint{font-size:12px;color:var(--ink-3);letter-spacing:.02em}
 
 /* 网格首次加载：整行居中的小标识 */
-.grid-skel{grid-column:1/-1;display:flex;align-items:center;justify-content:center;padding:14px 0 4px;opacity:.85}
+.grid-skel{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:240px;opacity:.9}
 
 /* 观看器大图加载 */
 .v-stage .logo-loader{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.55;pointer-events:none}
@@ -131,8 +131,6 @@ svg.i.s14{width:14px;height:14px}
 .empty span{font-size:12.5px}
 .empty .btn{margin-top:6px}
 .sentinel{height:1px}
-.skeleton{aspect-ratio:1/1;border-radius:var(--r-sm);background:linear-gradient(90deg,#EDE9E3 25%,#F4F1EC 37%,#EDE9E3 63%);background-size:400% 100%;animation:sk 1.2s ease infinite}
-@keyframes sk{0%{background-position:100% 0}100%{background-position:0 0}}
 
 /* 多选浮条 */
 .selbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:8px 8px 8px 14px;border-radius:var(--r-lg);background:#1B1A18;color:#F7F5F2;box-shadow:0 18px 44px -18px rgba(0,0,0,.62);z-index:30}
@@ -275,6 +273,5 @@ svg.i.s14{width:14px;height:14px}
 .field-label{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:5px}
 .inline-input{width:100%;height:32px;border:1px solid var(--line-2);border-radius:var(--r-sm);padding:0 9px;font-size:13px;outline:0;background:#fff}
 .inline-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.skel{aspect-ratio:1/1;border-radius:var(--r-sm);background:linear-gradient(90deg,#EDE9E3 25%,#F4F1EC 37%,#EDE9E3 63%);background-size:400% 100%;animation:sk 1.2s ease infinite}
 .lumora-toast{background:#1B1A18 !important;color:#F7F5F2 !important;font-size:12.5px !important;border-radius:10px !important;border:0 !important;box-shadow:0 14px 34px -14px rgba(0,0,0,.6) !important}
 .lumora-toast [data-title]{font-size:12.5px}
